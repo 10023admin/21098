@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>信息管理系统</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:Microsoft YaHei;
+    background:linear-gradient(to bottom,#dfe9f3,#fff);
+}
+
+.stage{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.window{
+    width:950px;
+    height:600px;
+    display:flex;
+    background:#f5f7ff;
+    border:1px solid #7f9db9;
+}
+
+/* 登录 */
+.loginBox{
+    width:320px;
+    padding:20px;
+    border:1px solid #7f9db9;
+    background:white;
+}
+
+input,button{
+    font-size:16px;
+    width:100%;
+    margin:5px 0;
+    padding:7px;
+}
+
+.sidebar{
+    width:200px;
+    background:#e6edf7;
+    border-right:1px solid #7f9db9;
+}
+
+.main{
+    flex:1;
+    padding:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+}
+
+th,td{
+    border:1px solid #7f9db9;
+    padding:5px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 登录 -->
+<div class="stage" id="loginPage">
+    <div class="loginBox">
+        <h3 style="text-align:center;">信息管理系统</h3>
+        <input id="user" placeholder="账号">
+        <input id="pass" type="password" placeholder="密码">
+        <button onclick="login()">登录</button>
+    </div>
+</div>
+
+<!-- 系统 -->
+<div class="stage" id="app" style="display:none;">
+<div class="window">
+
+    <div class="sidebar"></div>
+
+    <div class="main">
+
+        <h3>云端数据管理</h3>
+
+        <div>
+            <input id="name" placeholder="姓名">
+            <input id="age" placeholder="年龄">
+            <input id="sex" placeholder="性别">
+            <input id="game" placeholder="游戏">
+            <input id="rank" placeholder="段位">
+            <input id="study" placeholder="是否上学">
+            <button onclick="add()">添加</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>年龄</th>
+                    <th>性别</th>
+                    <th>游戏</th>
+                    <th>段位</th>
+                    <th>上学</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="list"></tbody>
+        </table>
+
+    </div>
+
+</div>
+</div>
+
+<script>
+
+/* =========================
+   ⭐ 这里改成你的 Supabase
+========================= */
+
+const supabaseUrl = "https://ngeawwyrjceyvtwgoixa.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5nZWF3d3lyamNleXZ0d2dvaXhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI5NzM3MDQsImV4cCI6MjA5ODU0OTcwNH0.4qK98tF-JInlgf_09TduLhuylDeOQkuh6PZPibBbfYg";
+
+const client = supabase.createClient(supabaseUrl, supabaseKey);
+
+/* 登录（简单本地验证） */
+function login(){
+    if(user.value==="admin" && pass.value==="1008601"){
+        loginPage.style.display="none";
+        app.style.display="flex";
+        load();
+    }else alert("失败");
+}
+
+/* 添加 */
+async function add(){
+    await client.from("users").insert([{
+        name:name.value,
+        age:age.value,
+        sex:sex.value,
+        game:game.value,
+        rank:rank.value,
+        study:study.value
+    }]);
+    load();
+}
+
+/* 读取 */
+async function load(){
+    let { data } = await client.from("users").select("*").order("id",{ascending:false});
+
+    list.innerHTML="";
+    data.forEach(v=>{
+        list.innerHTML+=`
+        <tr>
+            <td>${v.name}</td>
+            <td>${v.age}</td>
+            <td>${v.sex}</td>
+            <td>${v.game}</td>
+            <td>${v.rank}</td>
+            <td>${v.study}</td>
+            <td><button onclick="del(${v.id})">删除</button></td>
+        </tr>`;
+    });
+}
+
+/* 删除 */
+async function del(id){
+    await client.from("users").delete().eq("id",id);
+    load();
+}
+
+</script>
+
+</body>
+</html>
